@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>Portal Giveaway Resmi - Sistem Pencairan & Akun Admin</title>
+
+    <!-- Tailwind CSS & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            box-shadow: 0 0 45px rgba(15, 23, 42, 0.14);
+            position: relative;
+            padding-bottom: 88px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ===================================================================== -->
+    <!-- NOTIFIKASI TOAST KUSTOM (PENGGANTI ALERT)                             -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 0: GERBANG MASUK (PESERTA / AKUN ADMIN)                       -->
+    <!-- ===================================================================== -->
+    <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[420px] rounded-[32px] p-7 shadow-2xl border border-white/10 fade-in">
+
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-tr from-indigo-600 to-violet-600 text-white p-3 rounded-2xl shadow-lg shadow-indigo-500/30">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-black text-base tracking-tight text-slate-900">Giveaway <span class="text-indigo-600">Official</span></span>
+                            <i data-lucide="badge-check" class="w-4 h-4 text-blue-500"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-500 font-semibold">Sistem Pencairan & Verifikasi</p>
+                    </div>
+                </div>
+                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    SSL Aman
+                </span>
+            </div>
+
+            <!-- Switcher Role: Peserta vs Admin -->
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-2xl mb-6">
+                <button type="button" id="role-btn-user" onclick="switchAuthRole('user')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    Peserta / Pemenang
+                </button>
+                <button type="button" id="role-btn-admin" onclick="switchAuthRole('admin')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer">
+                    <i data-lucide="shield-lock" class="w-4 h-4"></i>
+                    Akun Admin
+                </button>
+            </div>
+
+            <!-- FORM A: LOGIN PESERTA (NOMOR HP) -->
+            <div id="auth-form-user" class="fade-in">
+                <h1 class="text-xl font-black text-slate-900 tracking-tight">Cek & Cairkan Hadiah</h1>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Masukkan nomor HP / WhatsApp Anda yang terdaftar untuk melihat status pencairan dan bukti transfer resmi.
+                </p>
+
+                <form onsubmit="handleUserLogin(event)" class="mt-5 space-y-4" novalidate>
+                    <div>
+                        <label for="user-phone-input" class="block text-xs font-bold text-slate-700 mb-1.5">Nomor HP / WhatsApp</label>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3.5 inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 pr-2.5 border-r border-slate-200 select-none">
+                                ???? +62
+                            </span>
+                            <input
+                                type="tel"
+                                id="user-phone-input"
+                                inputmode="numeric"
+                                placeholder="081234567890"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, ''); hideAuthError();"
+                                class="w-full pl-[82px] pr-4 py-3.5 text-sm font-bold text-slate-900 placeholder:text-slate-400 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-600 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Masuk Portal Hadiah</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Demo cepat peserta:</span>
+                    <button type="button" onclick="quickFillUser('081234567890')" class="font-bold text-indigo-600 hover:underline cursor-pointer">
+                        Isi 081234567890
+                    </button>
+                </div>
+            </div>
+
+            <!-- FORM B: LOGIN AKUN ADMIN (USERNAME & PIN) -->
+            <div id="auth-form-admin" class="hidden fade-in">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase">Otoritas Pengelola</span>
+                </div>
+                <h1 class="text-xl font-black text-slate-900 tracking-tight">Login Akun Admin</h1>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Khusus penyelenggara untuk mengelola anggaran hadiah, menyetujui pencairan, dan menerbitkan bukti transfer.
+                </p>
+
+                <form onsubmit="handleAdminLogin(event)" class="mt-4 space-y-3.5" novalidate>
+                    <div>
+                        <label for="admin-username-input" class="block text-xs font-bold text-slate-700 mb-1">ID / Username Admin</label>
+                        <div class="relative">
+                            <i data-lucide="user-cog" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input
+                                type="text"
+                                id="admin-username-input"
+                                placeholder="admin"
+                                oninput="hideAuthError()"
+                                class="w-full pl-10 pr-4 py-3 text-sm font-bold text-slate-900 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1">PIN Keamanan Admin (6 Digit)</label>
+                        <div class="relative">
+                            <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input
+                                type="password"
+                                id="admin-pin-input"
+                                inputmode="numeric"
+                                maxlength="6"
+                                placeholder="••••••"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, ''); hideAuthError();"
+                                class="w-full pl-10 pr-12 py-3 text-sm font-mono font-extrabold tracking-widest text-slate-900 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition"
+                            >
+                            <button type="button" onclick="togglePinVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                                <i id="pin-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-slate-900/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Masuk Panel Admin</span>
+                    </button>
+                </form>
+
+                <div class="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-[11px]">
+                    <div class="text-slate-600">
+                        <span class="font-bold text-slate-800">Kredensial Default:</span><br>
+                        ID: <code class="font-mono font-bold text-indigo-600">admin</code> &bull; PIN: <code class="font-mono font-bold text-indigo-600" id="hint-admin-pin">123456</code>
+                    </div>
+                    <button type="button" onclick="quickFillAdmin()" class="bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 font-bold px-2.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer">
+                        Isi Otomatis
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pesan Error Validasi Login -->
+            <p id="auth-error-box" class="hidden text-xs font-bold text-rose-600 mt-3 bg-rose-50 border border-rose-200 p-2.5 rounded-xl flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="auth-error-text">Terjadi kesalahan.</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- KERANGKA UTAMA APLIKASI                                               -->
+    <!-- ===================================================================== -->
+    <div id="main-app-shell" class="app-shell hidden flex-col">
+
+        <!-- Sticky Top Header -->
+        <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 px-4 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-gradient-to-tr from-indigo-600 to-violet-600 text-white p-2 rounded-xl shadow-sm shrink-0">
+                    <i data-lucide="gift" class="w-5 h-5"></i>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-1">
+                        <span class="font-black text-sm tracking-tight text-slate-900 truncate" id="header-program-title">Giveaway Official</span>
+                        <i data-lucide="badge-check" class="w-4 h-4 text-blue-500 shrink-0"></i>
+                    </div>
+                    <p class="text-[10px] text-slate-500 font-semibold leading-none truncate" id="header-session-label">Sesi Aktif</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Badge Role -->
+                <span id="header-role-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Peserta
+                </span>
+                <!-- Tombol Keluar -->
+                <button type="button" onclick="handleLogout()" title="Keluar Sesi" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Konten Utama -->
+        <main class="flex-grow px-4 pt-4 space-y-5">
+
+            <!-- ============================================================= -->
+            <!-- TAB 1: BERANDA & TRANSPARANSI DANA                            -->
+            <!-- ============================================================= -->
+            <section id="tab-home" class="fade-in space-y-5">
+
+                <!-- Kartu Anggaran & Transparansi Saldo -->
+                <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                                Dana Giveaway Terverifikasi
+                            </span>
+                            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                                Audit Transparan
+                            </span>
+                        </div>
+
+                        <div id="app-total-pool" class="text-3xl font-black tracking-tight my-1">
+                            Rp 200.000.000
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            Alokasi dana resmi siap dicairkan langsung ke rekening Bank & E-Wallet pemenang tanpa potongan biaya apapun.
+                        </p>
+
+                        <!-- Progress Bar -->
+                        <div class="bg-white/10 rounded-full h-2.5 w-full mb-2.5 overflow-hidden p-0.5">
+                            <div id="app-pool-progress" class="bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-300 h-full rounded-full transition-all duration-500" style="width: 70%"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-white/10 text-xs">
+                            <div>
+                                <span class="text-slate-400 text-[11px] block">Sudah Dicairkan</span>
+                                <span id="app-pool-disbursed" class="font-extrabold text-emerald-400 text-sm">Rp 140.000.000</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-slate-400 text-[11px] block">Sisa Saldo Tersedia</span>
+                                <span id="app-pool-remaining" class="font-extrabold text-amber-300 text-sm">Rp 60.000.000</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                </div>
+
+                <!-- 3 Indikator Kepercayaan -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-white p-3 rounded-2xl border border-slate-200/80 text-center shadow-2xs">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-1.5">
+                            <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-[11px] font-extrabold text-slate-900">Gratis 100%</div>
+                        <div class="text-[9px] text-slate-500">Tanpa Biaya Admin</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-slate-200/80 text-center shadow-2xs">
+                        <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-1.5">
+                            <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-[11px] font-extrabold text-slate-900">Resi Valid</div>
+                        <div class="text-[9px] text-slate-500">Bukti Struk Resmi</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-slate-200/80 text-center shadow-2xs">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-1.5">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-[11px] font-extrabold text-slate-900">Data Aman</div>
+                        <div class="text-[9px] text-slate-500">Privasi Terlindungi</div>
+                    </div>
+                </div>
+
+                <!-- Peringatan Anti Penipuan -->
+                <div class="bg-amber-50 border border-amber-200/90 rounded-2xl p-3.5 flex items-start gap-3">
+                    <div class="bg-amber-400 text-slate-900 p-2 rounded-xl shrink-0 mt-0.5">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-extrabold text-slate-900">Peringatan Keamanan Resmi</h3>
+                        <p class="text-[11px] text-slate-700 mt-0.5 leading-relaxed">
+                            Pihak penyelenggara <strong>tidak pernah meminta kode OTP, PIN ATM, atau transfer uang muka</strong> dengan alasan pajak/administrasi.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Riwayat Pencairan Live & Pencarian Resi -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            Riwayat Pencairan Terkini
+                        </h2>
+                        <span class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full" id="home-winner-count">0 Transaksi</span>
+                    </div>
+
+                    <!-- Kolom Pencarian Nomor Referensi / Nama -->
+                    <div class="relative mb-3">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-tx-input" onkeyup="renderAll()" placeholder="Cari nama pemenang atau kode TRX-xxxxxx..."
+                            class="w-full pl-9 pr-4 py-2.5 bg-white rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+
+                    <div id="app-disbursement-feed" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- TAB 2: FORM PENCAIRAN HADIAH                                  -->
+            <!-- ============================================================= -->
+            <section id="tab-claim" class="hidden fade-in space-y-4">
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                        <div class="bg-indigo-100 text-indigo-600 p-2.5 rounded-2xl">
+                            <i data-lucide="wallet" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">Formulir Klaim Hadiah</h2>
+                            <p class="text-xs text-slate-500">Nominal Hadiah Tetap: <strong class="text-emerald-600" id="claim-prize-display">Rp 20.000.000</strong></p>
+                        </div>
+                    </div>
+
+                    <form id="claimForm" onsubmit="handleClaimSubmit(event)" class="space-y-3.5">
+                        <div>
+                            <label for="claim-name" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap Penerima</label>
+                            <input type="text" id="claim-name" required placeholder="Sesuai nama buku tabungan / e-wallet"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-sm font-medium">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="claim-method" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Bank / E-Wallet</label>
+                                <select id="claim-method" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-sm font-semibold bg-white">
+                                    <optgroup label="E-Wallet Populer">
+                                        <option value="DANA">DANA</option>
+                                        <option value="GoPay">GoPay</option>
+                                        <option value="OVO">OVO</option>
+                                        <option value="ShopeePay">ShopeePay</option>
+                                        <option value="LinkAja">LinkAja</option>
+                                    </optgroup>
+                                    <optgroup label="Transfer Bank">
+                                        <option value="BCA">Bank BCA</option>
+                                        <option value="BRI">Bank BRI</option>
+                                        <option value="Mandiri">Bank Mandiri</option>
+                                        <option value="BNI">Bank BNI</option>
+                                        <option value="BSI">Bank BSI</option>
+                                        <option value="SeaBank">SeaBank</option>
+                                        <option value="Bank Jago">Bank Jago</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="claim-account" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">No. Rekening / HP</label>
+                                <input type="text" inputmode="numeric" id="claim-account" required placeholder="0812xxxx"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-sm font-mono font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="claim-wa" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Nomor WhatsApp Konfirmasi</label>
+                            <input type="tel" inputmode="numeric" id="claim-wa" required placeholder="081234567890"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-sm font-mono font-bold">
+                        </div>
+
+                        <div>
+                            <label for="claim-testimony" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Pesan / Kesan Pemenang</label>
+                            <textarea id="claim-testimony" rows="2" placeholder="Tuliskan harapan atau pesan Anda untuk program giveaway ini..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-sm"></textarea>
+                        </div>
+
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <p class="text-[11px] text-emerald-800 leading-relaxed">
+                                Pengajuan Anda akan langsung masuk ke antrean <strong>Panel Admin</strong> untuk diverifikasi dan ditransfer.
+                            </p>
+                        </div>
+
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Ajukan Pencairan Sekarang
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- TAB 3: TESTIMONI TERVERIFIKASI                                -->
+            <!-- ============================================================= -->
+            <section id="tab-testimony" class="hidden fade-in space-y-4">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-3xl p-5 text-white shadow-md">
+                    <div class="flex items-center gap-1.5 mb-1">
+                        <i data-lucide="verified" class="w-4 h-4 text-emerald-200"></i>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100">Testimoni Terverifikasi</span>
+                    </div>
+                    <h2 class="text-lg font-black">Bukti Kepuasan Pemenang</h2>
+                    <p class="text-xs text-emerald-100 mt-1 leading-relaxed">
+                        Setiap testimoni terhubung langsung dengan nomor referensi transaksi yang telah disetujui oleh Admin.
+                    </p>
+                </div>
+
+                <div id="app-testimonials-list" class="space-y-3"></div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- TAB 4: AKUN ADMIN & PUSAT KONTROL                             -->
+            <!-- ============================================================= -->
+            <section id="tab-admin" class="hidden fade-in space-y-4">
+
+                <!-- Tampilan Jika Belum Login Admin (Gerbang Proteksi) -->
+                <div id="admin-locked-view" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center space-y-4">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto shadow-md">
+                        <i data-lucide="shield-lock" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-black text-slate-900">Area Terbatas Akun Admin</h2>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Anda sedang masuk sebagai <strong>Peserta</strong>. Masukkan kredensial Akun Admin untuk membuka akses pencairan dana & pengaturan program.
+                        </p>
+                    </div>
+                    <button type="button" onclick="openAdminSwitchModal()" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="key-round" class="w-4 h-4 text-emerald-400"></i>
+                        Buka Kunci dengan Akun Admin
+                    </button>
+                </div>
+
+                <!-- Tampilan Jika Sudah Login Admin -->
+                <div id="admin-unlocked-view" class="hidden space-y-4">
+
+                    <!-- Kartu Profil Akun Admin & Statistik -->
+                    <div class="bg-slate-900 text-white p-5 rounded-3xl shadow-lg space-y-4">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-900 font-black flex items-center justify-center text-base shadow-md">
+                                    AD
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <h2 class="text-sm font-black text-white" id="admin-profile-name">Super Admin</h2>
+                                        <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[9px] font-extrabold px-2 py-0.5 rounded-full">Terautentikasi</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 font-mono mt-0.5">ID: <span id="admin-profile-id">admin</span></p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openAdminSettingsModal()" class="bg-white/10 hover:bg-white/20 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="settings" class="w-3.5 h-3.5 text-amber-300"></i>
+                                Pengaturan
+                            </button>
+                        </div>
+
+                        <!-- Ringkasan Saldo Admin -->
+                        <div class="grid grid-cols-2 gap-2.5 bg-white/10 p-3.5 rounded-2xl border border-white/10">
+                            <div>
+                                <span class="text-[10px] text-slate-300 block">Total Anggaran</span>
+                                <span id="admin-total-pool" class="text-sm font-black text-white">Rp 200.000.000</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-slate-300 block">Sisa Saldo Aktif</span>
+                                <span id="admin-remaining-pool" class="text-sm font-black text-amber-300">Rp 60.000.000</span>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Aksi Cepat Admin -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="openAdminSettingsModal()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="wallet-cards" class="w-4 h-4"></i>
+                                Atur Dana & Hadiah
+                            </button>
+                            <button type="button" onclick="openAddManualWinnerModal()" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                Tambah Pemenang
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Antrean Admin -->
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="list-checks" class="w-4 h-4 text-indigo-600"></i>
+                            Daftar Pengajuan & Pemenang
+                        </h3>
+                        <select id="admin-filter-status" onchange="renderAll()" class="text-xs font-bold bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none">
+                            <option value="ALL">Semua Status</option>
+                            <option value="PENDING">Menunggu Transfer</option>
+                            <option value="PAID">Sudah Cair</option>
+                            <option value="REJECTED">Ditolak</option>
+                        </select>
+                    </div>
+
+                    <!-- Daftar Kartu Klaim untuk Admin -->
+                    <div id="admin-claims-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- BOTTOM NAVIGATION BAR (4 MENU UTAMA)                              -->
+        <!-- ================================================================= -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 z-40 grid grid-cols-4 items-center shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+            <button type="button" onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-1 text-indigo-600 transition cursor-pointer">
+                <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-extrabold">Beranda</span>
+            </button>
+            <button type="button" onclick="switchTab('claim')" id="nav-claim" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <i data-lucide="wallet" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Cairkan</span>
+            </button>
+            <button type="button" onclick="switchTab('testimony')" id="nav-testimony" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <i data-lucide="badge-check" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Testimoni</span>
+            </button>
+            <button type="button" onclick="switchTab('admin')" id="nav-admin" class="relative flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                <span id="nav-admin-badge" class="hidden absolute top-0.5 right-6 bg-rose-500 text-white text-[9px] font-black px-1.5 rounded-full">0</span>
+                <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Akun Admin</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: PENGATURAN AKUN ADMIN & ANGGARAN GIVEAWAY                    -->
+    <!-- ===================================================================== -->
+    <div id="modal-admin-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-[460px] w-full p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-5 h-5 text-indigo-600"></i>
+                    <h3 class="text-base font-black text-slate-900">Pengaturan Akun Admin & Dana</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-admin-settings')" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveAdminSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nama Program Giveaway</label>
+                    <input type="text" id="set-program-name" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Total Anggaran (Rp)</label>
+                        <input type="number" id="set-total-pool" required min="1000000" step="1000000" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-extrabold text-indigo-700">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Hadiah Per Pemenang</label>
+                        <input type="number" id="set-prize-amount" required min="100000" step="100000" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-extrabold text-emerald-700">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 space-y-3">
+                    <p class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wider">Kredensial Akun Admin</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Username Admin</label>
+                            <input type="text" id="set-admin-user" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">PIN Baru (6 Digit)</label>
+                            <input type="text" id="set-admin-pin" required maxlength="6" inputmode="numeric"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono font-extrabold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="resetAllDemoData()" class="px-3.5 py-3 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl cursor-pointer">
+                        Reset Data
+                    </button>
+                    <button type="submit" class="flex-1 py-3 text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-md cursor-pointer">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: TAMBAH PEMENANG MANUAL OLEH ADMIN                            -->
+    <!-- ===================================================================== -->
+    <div id="modal-add-winner" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-[460px] w-full p-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                <h3 class="text-base font-black text-slate-900">Catat Pencairan Pemenang Baru</h3>
+                <button type="button" onclick="closeModal('modal-add-winner')" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminAddWinner(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nama Pemenang</label>
+                    <input type="text" id="manual-name" required placeholder="Contoh: Hendra Wijaya" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Bank / E-Wallet</label>
+                        <select id="manual-method" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold bg-white">
+                            <option value="DANA">DANA</option>
+                            <option value="BCA">BCA</option>
+                            <option value="BRI">BRI</option>
+                            <option value="Mandiri">Mandiri</option>
+                            <option value="GoPay">GoPay</option>
+                            <option value="OVO">OVO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">No. Rekening / HP</label>
+                        <input type="text" id="manual-account" required inputmode="numeric" placeholder="0812xxxx"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                            class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-mono font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Testimoni Pemenang</label>
+                    <textarea id="manual-testimony" rows="2" placeholder="Alhamdulillah hadiah sudah masuk..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-2xl shadow-md cursor-pointer">
+                    Terbitkan Bukti Pencairan (PAID)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: BUKA KUNCI AKUN ADMIN DARI MODE PESERTA                      -->
+    <!-- ===================================================================== -->
+    <div id="modal-admin-switch" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-[380px] w-full p-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-base font-black text-slate-900">Autentikasi Akun Admin</h3>
+                <button type="button" onclick="closeModal('modal-admin-switch')" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Masukkan Username & PIN Admin untuk beralih ke mode pengelola.</p>
+            <form onsubmit="handleQuickAdminUnlock(event)" class="space-y-3">
+                <input type="text" id="quick-admin-user" required placeholder="Username Admin (admin)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold">
+                <input type="password" id="quick-admin-pin" required maxlength="6" inputmode="numeric" placeholder="PIN 6 Digit (123456)"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                    class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono font-extrabold tracking-widest">
+                <button type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-xl cursor-pointer">
+                    Verifikasi & Buka Panel Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: STRUK BUKTI TRANSFER DIGITAL RESMI                           -->
+    <!-- ===================================================================== -->
+    <div id="modal-receipt" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-[370px] w-full p-6 shadow-2xl fade-in relative overflow-hidden">
+            <div class="text-center border-b border-dashed border-slate-200 pb-4 mb-4">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                </div>
+                <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">TRANSAKSI TERVERIFIKASI</span>
+                <h3 class="font-black text-slate-900 text-base mt-2">Bukti Transfer Hadiah</h3>
+                <p class="text-[11px] text-slate-500" id="receipt-date">03 Des 2026</p>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Kode Referensi</span>
+                    <span class="font-mono font-extrabold text-slate-900" id="receipt-txid">TRX-849207</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Nama Penerima</span>
+                    <span class="font-bold text-slate-900" id="receipt-name">-</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Tujuan Transfer</span>
+                    <span class="font-bold text-slate-900" id="receipt-method">-</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Disetujui Oleh</span>
+                    <span class="font-bold text-indigo-600 flex items-center gap-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span id="receipt-approver">Admin Resmi</span>
+                    </span>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
+                    <span class="font-bold text-slate-700">Nominal Diterima</span>
+                    <span class="text-lg font-black text-emerald-600" id="receipt-amount">Rp 20.000.000</span>
+                </div>
+            </div>
+
+            <div class="mt-4 p-2.5 bg-slate-50 rounded-xl border border-slate-200/70 text-[10px] text-slate-500 text-center">
+                Dokumen digital ini sah dan diterbitkan otomatis oleh sistem <strong id="receipt-program-footer">Giveaway Official</strong>.
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <button type="button" onclick="copyReceiptDetails()" class="py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    Salin Resi
+                </button>
+                <button type="button" onclick="closeModal('modal-receipt')" class="py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-extrabold transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. STATE & KONFIGURASI DEFAULT SISTEM
+        // =========================================================================
+        const STORAGE_KEY = 'giveawayOfficialPortalState_v2';
+        const SESSION_KEY = 'giveawayOfficialActiveSession_v2';
+
+        const defaultState = {
+            programName: 'Giveaway Official 2026',
+            totalPool: 200000000,
+            prizeAmount: 20000000,
+            adminCredentials: {
+                username: 'admin',
+                pin: '123456',
+                displayName: 'Super Admin'
+            },
+            claims: [
+                {
+                    id: 'TRX-849207',
+                    name: 'Rina Marlina',
+                    method: 'DANA',
+                    account: '081234567890',
+                    wa: '081234567890',
+                    amount: 20000000,
+                    status: 'PAID',
+                    approvedBy: 'Super Admin',
+                    date: '03 Des 2026, 10:15',
+                    testimony: 'Alhamdulillah beneran cair Rp 20.000.000 masuk ke saldo DANA tanpa potongan biaya sepeserpun! Transparan dan terpercaya.',
+                    showTestimony: true
+                },
+                {
+                    id: 'TRX-849206',
+                    name: 'Dimas Pratama',
+                    method: 'BCA',
+                    account: '7310982311',
+                    wa: '081345678901',
+                    amount: 20000000,
+                    status: 'PAID',
+                    approvedBy: 'Super Admin',
+                    date: '02 Des 2026, 19:05',
+                    testimony: 'Terima kasih banyak Admin! Hadiah sudah mendarat mulus di rekening BCA saya lengkap dengan nomor referensi resminya.',
+                    showTestimony: true
+                },
+                {
+                    id: 'TRX-849205',
+                    name: 'Siti Nurhaliza',
+                    method: 'BRI',
+                    account: '034101009821',
+                    wa: '082156789012',
+                    amount: 20000000,
+                    status: 'PAID',
+                    approvedBy: 'Super Admin',
+                    date: '02 Des 2026, 11:15',
+                    testimony: 'Awalnya sempat ragu, tapi karena tidak diminta biaya admin sama sekali ternyata memang 100% amanah dan cair utuh.',
+                    showTestimony: true
+                },
+                {
+                    id: 'TRX-849204',
+                    name: 'Fajar Hidayat',
+                    method: 'GoPay',
+                    account: '085711223344',
+                    wa: '085711223344',
+                    amount: 20000000,
+                    status: 'PENDING',
+                    approvedBy: '-',
+                    date: '03 Des 2026, 15:40',
+                    testimony: 'Semoga pengajuan pencairan saya segera diverifikasi oleh Admin. Terima kasih!',
+                    showTestimony: true
+                }
+            ]
+        };
+
+        let appState = loadState();
+        let currentSession = loadSession(); // { role: 'user' | 'admin', identifier: string }
+        let activeReceiptData = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.claims) && parsed.adminCredentials) {
+                        return parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memuat state:', err);
+            }
+            return structuredClone(defaultState);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn('Gagal menyimpan state:', err);
+            }
+            renderAll();
+        }
+
+        function loadSession() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function saveSession(sessionObj) {
+            currentSession = sessionObj;
+            try {
+                if (sessionObj) localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+                else localStorage.removeItem(SESSION_KEY);
+            } catch (err) {
+                console.warn('Gagal menyimpan sesi:', err);
+            }
+        }
+
+        // =========================================================================
+        // 2. UTILITAS FORMAT & NOTIFIKASI TOAST
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatRupiah(num) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(num || 0);
+        }
+
+        function maskAccount(acc) {
+            const clean = String(acc || '');
+            if (clean.length <= 4) return '****';
+            return '****' + clean.slice(-4);
+        }
+
+        function normalizePhone(raw) {
+            let digits = String(raw || '').replace(/[^0-9]/g, '');
+            if (digits.startsWith('62')) digits = '0' + digits.slice(2);
+            else if (digits.startsWith('8')) digits = '0' + digits;
+            return digits;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const isErr = type === 'error';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold fade-in ${
+                isErr
+                    ? 'bg-rose-950 text-rose-100 border-rose-800'
+                    : 'bg-slate-900 text-white border-slate-700'
+            }`;
+
+            toast.innerHTML = `
+                <i data-lucide="${isErr ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 ${isErr ? 'text-rose-400' : 'text-emerald-400'} shrink-0"></i>
+                <span class="leading-snug">${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 3. SISTEM LOGIN PESERTA & AKUN ADMIN
+        // =========================================================================
+        function switchAuthRole(role) {
+            hideAuthError();
+            const btnUser = document.getElementById('role-btn-user');
+            const btnAdmin = document.getElementById('role-btn-admin');
+            const formUser = document.getElementById('auth-form-user');
+            const formAdmin = document.getElementById('auth-form-admin');
+
+            if (role === 'admin') {
+                btnAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 bg-slate-900 text-white shadow-sm cursor-pointer';
+                btnUser.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer';
+                formUser.classList.add('hidden');
+                formAdmin.classList.remove('hidden');
+                document.getElementById('hint-admin-pin').textContent = appState.adminCredentials.pin;
+            } else {
+                btnUser.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer';
+                btnAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800 cursor-pointer';
+                formAdmin.classList.add('hidden');
+                formUser.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function showAuthError(msg) {
+            const box = document.getElementById('auth-error-box');
+            document.getElementById('auth-error-text').textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideAuthError() {
+            document.getElementById('auth-error-box').classList.add('hidden');
+        }
+
+        function quickFillUser(phone) {
+            document.getElementById('user-phone-input').value = phone;
+            hideAuthError();
+        }
+
+        function quickFillAdmin() {
+            document.getElementById('admin-username-input').value = appState.adminCredentials.username;
+            document.getElementById('admin-pin-input').value = appState.adminCredentials.pin;
+            hideAuthError();
+        }
+
+        function togglePinVisibility() {
+            const input = document.getElementById('admin-pin-input');
+            const icon = document.getElementById('pin-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function handleUserLogin(e) {
+            e.preventDefault();
+            const phone = normalizePhone(document.getElementById('user-phone-input').value);
+            if (!phone.startsWith('08') || phone.length < 10 || phone.length > 14) {
+                showAuthError('Masukkan nomor HP Indonesia yang valid (10–14 digit, diawali 08).');
+                return;
+            }
+            saveSession({ role: 'user', identifier: phone });
+            enterApp('home');
+            showToast('Selamat datang! Masuk dengan nomor ' + phone);
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('admin-username-input').value.trim();
+            const pin = document.getElementById('admin-pin-input').value.trim();
+
+            if (user.toLowerCase() !== appState.adminCredentials.username.toLowerCase() || pin !== appState.adminCredentials.pin) {
+                showAuthError('Username Admin atau PIN Keamanan tidak sesuai.');
+                return;
+            }
+            saveSession({ role: 'admin', identifier: appState.adminCredentials.username });
+            enterApp('admin');
+            showToast('Login Akun Admin berhasil!');
+        }
+
+        function handleQuickAdminUnlock(e) {
+            e.preventDefault();
+            const user = document.getElementById('quick-admin-user').value.trim();
+            const pin = document.getElementById('quick-admin-pin').value.trim();
+
+            if (user.toLowerCase() !== appState.adminCredentials.username.toLowerCase() || pin !== appState.adminCredentials.pin) {
+                showToast('Username atau PIN Admin salah!', 'error');
+                return;
+            }
+            saveSession({ role: 'admin', identifier: appState.adminCredentials.username });
+            closeModal('modal-admin-switch');
+            e.target.reset();
+            renderAll();
+            showToast('Akses Akun Admin berhasil dibuka!');
+        }
+
+        function enterApp(initialTab = 'home') {
+            document.getElementById('auth-screen').classList.add('hidden');
+            const shell = document.getElementById('main-app-shell');
+            shell.classList.remove('hidden');
+            shell.classList.add('flex');
+
+            if (currentSession && currentSession.role === 'user') {
+                const accInput = document.getElementById('claim-account');
+                const waInput = document.getElementById('claim-wa');
+                if (accInput && !accInput.value) accInput.value = currentSession.identifier;
+                if (waInput && !waInput.value) waInput.value = currentSession.identifier;
+            }
+
+            switchTab(initialTab);
+            renderAll();
+        }
+
+        function handleLogout() {
+            saveSession(null);
+            const shell = document.getElementById('main-app-shell');
+            shell.classList.add('hidden');
+            shell.classList.remove('flex');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            hideAuthError();
+            showToast('Sesi telah diakhiri.');
+        }
+
+        // =========================================================================
+        // 4. NAVIGASI TAB & PENGAJUAN KLAIM PESERTA
+        // =========================================================================
+        function switchTab(tabName) {
+            const tabs = ['home', 'claim', 'testimony', 'admin'];
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                btn.classList.remove('text-indigo-600');
+                btn.classList.add('text-slate-400');
+                btn.querySelector('span:last-child').classList.replace('font-extrabold', 'font-semibold');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const active = document.getElementById(`nav-${tabName}`);
+            active.classList.remove('text-slate-400');
+            active.classList.add('text-indigo-600');
+            active.querySelector('span:last-child').classList.replace('font-semibold', 'font-extrabold');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleClaimSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('claim-name').value.trim();
+            const method = document.getElementById('claim-method').value;
+            const account = document.getElementById('claim-account').value.replace(/[^0-9]/g, '').trim();
+            const wa = normalizePhone(document.getElementById('claim-wa').value);
+            const testimony = document.getElementById('claim-testimony').value.trim();
+
+            if (!name || account.length < 6) {
+                showToast('Nama lengkap dan nomor rekening/HP wajib diisi dengan benar.', 'error');
+                return;
+            }
+            if (!wa.startsWith('08') || wa.length < 10) {
+                showToast('Masukkan nomor WhatsApp yang valid (contoh: 081234567890).', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
+                            now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            const newClaim = {
+                id: 'TRX-' + Math.floor(100000 + Math.random() * 900000),
+                name,
+                method,
+                account,
+                wa,
+                amount: appState.prizeAmount,
+                status: 'PENDING',
+                approvedBy: '-',
+                date: dateStr,
+                testimony: testimony || `Terima kasih ${appState.programName}, saya telah mengajukan pencairan ke ${method}.`,
+                showTestimony: true
+            };
+
+            appState.claims.unshift(newClaim);
+            saveState();
+            e.target.reset();
+            showToast(`Pengajuan ${newClaim.id} terkirim! Menunggu verifikasi Admin.`);
+            switchTab('home');
+        }
+
+        // =========================================================================
+        // 5. AKSI KHUSUS AKUN ADMIN
+        // =========================================================================
+        function ensureAdminAccess() {
+            if (!currentSession || currentSession.role !== 'admin') {
+                showToast('Akses ditolak. Silakan login sebagai Admin terlebih dahulu.', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function approveDisbursement(claimId) {
+            if (!ensureAdminAccess()) return;
+            const claim = appState.claims.find(c => c.id === claimId);
+            if (!claim) return;
+
+            const totalPaid = appState.claims
+                .filter(c => c.status === 'PAID')
+                .reduce((sum, c) => sum + c.amount, 0);
+
+            if (totalPaid + claim.amount > appState.totalPool) {
+                showToast('Sisa anggaran tidak mencukupi! Tambah total anggaran di Pengaturan Admin.', 'error');
+                return;
+            }
+
+            claim.status = 'PAID';
+            claim.approvedBy = appState.adminCredentials.displayName;
+            saveState();
+            showToast(`Berhasil mencairkan ${formatRupiah(claim.amount)} ke ${claim.name}!`);
+        }
+
+        function rejectDisbursement(claimId) {
+            if (!ensureAdminAccess()) return;
+            const claim = appState.claims.find(c => c.id === claimId);
+            if (!claim) return;
+            claim.status = 'REJECTED';
+            claim.showTestimony = false;
+            saveState();
+            showToast(`Pengajuan ${claim.id} ditandai Ditolak.`);
+        }
+
+        function deleteClaimRecord(claimId) {
+            if (!ensureAdminAccess()) return;
+            appState.claims = appState.claims.filter(c => c.id !== claimId);
+            saveState();
+            showToast('Data transaksi dihapus permanen.');
+        }
+
+        function toggleTestimony(claimId) {
+            if (!ensureAdminAccess()) return;
+            const claim = appState.claims.find(c => c.id === claimId);
+            if (claim) {
+                claim.showTestimony = !claim.showTestimony;
+                saveState();
+                showToast(claim.showTestimony ? 'Testimoni ditampilkan ke publik' : 'Testimoni disembunyikan');
+            }
+        }
+
+        function handleSaveAdminSettings(e) {
+            e.preventDefault();
+            if (!ensureAdminAccess()) return;
+
+            const progName = document.getElementById('set-program-name').value.trim();
+            const newPool = parseInt(document.getElementById('set-total-pool').value, 10);
+            const newPrize = parseInt(document.getElementById('set-prize-amount').value, 10);
+            const newUser = document.getElementById('set-admin-user').value.trim();
+            const newPin = document.getElementById('set-admin-pin').value.trim();
+
+            if (newPin.length !== 6) {
+                showToast('PIN Admin wajib terdiri dari 6 digit angka.', 'error');
+                return;
+            }
+
+            appState.programName = progName || 'Giveaway Official';
+            appState.totalPool = Math.max(newPrize, newPool);
+            appState.prizeAmount = newPrize;
+            appState.adminCredentials.username = newUser || 'admin';
+            appState.adminCredentials.pin = newPin;
+
+            saveSession({ role: 'admin', identifier: appState.adminCredentials.username });
+            saveState();
+            closeModal('modal-admin-settings');
+            showToast('Pengaturan Akun Admin & Dana berhasil diperbarui!');
+        }
+
+        function handleAdminAddWinner(e) {
+            e.preventDefault();
+            if (!ensureAdminAccess()) return;
+
+            const name = document.getElementById('manual-name').value.trim();
+            const method = document.getElementById('manual-method').value;
+            const account = document.getElementById('manual-account').value.replace(/[^0-9]/g, '').trim();
+            const testimony = document.getElementById('manual-testimony').value.trim();
+
+            const totalPaid = appState.claims.filter(c => c.status === 'PAID').reduce((s, c) => s + c.amount, 0);
+            if (totalPaid + appState.prizeAmount > appState.totalPool) {
+                showToast('Sisa saldo anggaran tidak mencukupi untuk menambah pemenang.', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
+                            now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            appState.claims.unshift({
+                id: 'TRX-' + Math.floor(100000 + Math.random() * 900000),
+                name,
+                method,
+                account,
+                wa: account.startsWith('08') ? account : '081234567890',
+                amount: appState.prizeAmount,
+                status: 'PAID',
+                approvedBy: appState.adminCredentials.displayName,
+                date: dateStr,
+                testimony: testimony || `Terima kasih ${appState.programName}, hadiah ${formatRupiah(appState.prizeAmount)} sudah masuk ke ${method} saya!`,
+                showTestimony: true
+            });
+
+            saveState();
+            e.target.reset();
+            closeModal('modal-add-winner');
+            showToast(`Pemenang ${name} berhasil diterbitkan!`);
+        }
+
+        function resetAllDemoData() {
+            if (!ensureAdminAccess()) return;
+            appState = structuredClone(defaultState);
+            saveSession({ role: 'admin', identifier: appState.adminCredentials.username });
+            saveState();
+            closeModal('modal-admin-settings');
+            showToast('Semua data dan akun admin dikembalikan ke pengaturan awal.');
+        }
+
+        // =========================================================================
+        // 6. KONTROL MODAL & SALIN RESI DIGITAL
+        // =========================================================================
+        function openAdminSettingsModal() {
+            if (!ensureAdminAccess()) return;
+            document.getElementById('set-program-name').value = appState.programName;
+            document.getElementById('set-total-pool').value = appState.totalPool;
+            document.getElementById('set-prize-amount').value = appState.prizeAmount;
+            document.getElementById('set-admin-user').value = appState.adminCredentials.username;
+            document.getElementById('set-admin-pin').value = appState.adminCredentials.pin;
+            openModal('modal-admin-settings');
+        }
+
+        function openAddManualWinnerModal() {
+            if (!ensureAdminAccess()) return;
+            openModal('modal-add-winner');
+        }
+
+        function openAdminSwitchModal() {
+            openModal('modal-admin-switch');
+        }
+
+        function openReceiptModal(claimId) {
+            const claim = appState.claims.find(c => c.id === claimId);
+            if (!claim) return;
+            activeReceiptData = claim;
+
+            document.getElementById('receipt-txid').textContent = claim.id;
+            document.getElementById('receipt-date').textContent = claim.date;
+            document.getElementById('receipt-name').textContent = claim.name;
+            document.getElementById('receipt-method').textContent = `${claim.method} (${maskAccount(claim.account)})`;
+            document.getElementById('receipt-approver').textContent = claim.approvedBy || 'Admin Resmi';
+            document.getElementById('receipt-amount').textContent = formatRupiah(claim.amount);
+            document.getElementById('receipt-program-footer').textContent = appState.programName;
+
+            openModal('modal-receipt');
+        }
+
+        function copyReceiptDetails() {
+            if (!activeReceiptData) return;
+            const text = `BUKTI TRANSFER RESMI - ${appState.programName}\n` +
+                         `Kode Ref: ${activeReceiptData.id}\n` +
+                         `Penerima: ${activeReceiptData.name}\n` +
+                         `Tujuan: ${activeReceiptData.method} (${maskAccount(activeReceiptData.account)})\n` +
+                         `Nominal: ${formatRupiah(activeReceiptData.amount)}\n` +
+                         `Status: TERVERIFIKASI CAIR`;
+
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Detail resi transfer berhasil disalin!');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 7. RENDER ANTARMUKA DINAMIS
+        // =========================================================================
+        function renderAll() {
+            const isAdmin = currentSession && currentSession.role === 'admin';
+
+            // Header Info
+            document.getElementById('header-program-title').textContent = appState.programName;
+            document.getElementById('claim-prize-display').textContent = formatRupiah(appState.prizeAmount);
+
+            const roleBadge = document.getElementById('header-role-badge');
+            const sessionLabel = document.getElementById('header-session-label');
+
+            if (isAdmin) {
+                roleBadge.textContent = 'Akun Admin';
+                roleBadge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-900 text-amber-300 border border-slate-700';
+                sessionLabel.textContent = `Admin Aktif • @${appState.adminCredentials.username}`;
+                document.getElementById('admin-locked-view').classList.add('hidden');
+                document.getElementById('admin-unlocked-view').classList.remove('hidden');
+                document.getElementById('admin-profile-id').textContent = appState.adminCredentials.username;
+            } else {
+                roleBadge.textContent = 'Peserta';
+                roleBadge.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+                sessionLabel.textContent = currentSession ? `Peserta • ${currentSession.identifier}` : 'Mode Publik';
+                document.getElementById('admin-locked-view').classList.remove('hidden');
+                document.getElementById('admin-unlocked-view').classList.add('hidden');
+            }
+
+            // Kalkulasi Dana
+            const paidClaims = appState.claims.filter(c => c.status === 'PAID');
+            const pendingClaims = appState.claims.filter(c => c.status === 'PENDING');
+            const totalPaid = paidClaims.reduce((sum, c) => sum + c.amount, 0);
+            const remaining = Math.max(0, appState.totalPool - totalPaid);
+            const pct = appState.totalPool > 0 ? Math.min(100, Math.round((totalPaid / appState.totalPool) * 100)) : 0;
+
+            document.getElementById('app-total-pool').textContent = formatRupiah(appState.totalPool);
+            document.getElementById('app-pool-disbursed').textContent = formatRupiah(totalPaid);
+            document.getElementById('app-pool-remaining').textContent = formatRupiah(remaining);
+            document.getElementById('app-pool-progress').style.width = `${pct}%`;
+
+            document.getElementById('admin-total-pool').textContent = formatRupiah(appState.totalPool);
+            document.getElementById('admin-remaining-pool').textContent = formatRupiah(remaining);
+
+            // Badge Antrean Admin di Bottom Nav
+            const navBadge = document.getElementById('nav-admin-badge');
+            if (pendingClaims.length > 0) {
+                navBadge.textContent = pendingClaims.length;
+                navBadge.classList.remove('hidden');
+            } else {
+                navBadge.classList.add('hidden');
+            }
+
+            // Filter Pencarian di Beranda
+            const searchQuery = (document.getElementById('search-tx-input')?.value || '').toLowerCase().trim();
+            const filteredHomeClaims = appState.claims.filter(c =>
+                c.name.toLowerCase().includes(searchQuery) ||
+                c.id.toLowerCase().includes(searchQuery) ||
+                c.method.toLowerCase().includes(searchQuery)
+            );
+            document.getElementById('home-winner-count').textContent = `${filteredHomeClaims.length} Transaksi`;
+
+            // Render Feed Beranda
+            const feedEl = document.getElementById('app-disbursement-feed');
+            if (filteredHomeClaims.length === 0) {
+                feedEl.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Tidak ada transaksi yang cocok dengan pencarian.</div>`;
+            } else {
+                feedEl.innerHTML = filteredHomeClaims.map(c => {
+                    const safeId = escapeHtml(c.id);
+                    const safeName = escapeHtml(c.name);
+                    const safeMethod = escapeHtml(c.method);
+                    const safeMasked = escapeHtml(maskAccount(c.account));
+                    const safeDate = escapeHtml(c.date.split(',')[0]);
+                    const initial = escapeHtml(c.name.charAt(0).toUpperCase());
+
+                    let avatarStyle = 'bg-amber-100 text-amber-700';
+                    let badgeHtml = `<span class="inline-block text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full mt-0.5">Menunggu Admin</span>`;
+
+                    if (c.status === 'PAID') {
+                        avatarStyle = 'bg-emerald-100 text-emerald-700';
+                        badgeHtml = `<button type="button" onclick="openReceiptModal('${safeId}')" class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full mt-0.5 transition cursor-pointer">Cair &bull; Lihat Resi</button>`;
+                    } else if (c.status === 'REJECTED') {
+                        avatarStyle = 'bg-rose-100 text-rose-700';
+                        badgeHtml = `<span class="inline-block text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full mt-0.5">Ditolak</span>`;
+                    }
+
+                    return `
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-full ${avatarStyle} flex items-center justify-center font-black text-sm shrink-0">
+                                ${initial}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-slate-900 truncate">${safeName}</div>
+                                <div class="text-[11px] text-slate-500 truncate">${safeMethod} (${safeMasked}) &bull; ${safeDate}</div>
+                                <div class="text-[9px] font-mono text-slate-400">${safeId}</div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-black text-slate-900">${formatRupiah(c.amount)}</div>
+                            ${badgeHtml}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            // Render Tab Testimoni (Hanya yang statusnya PAID & showTestimony = true)
+            const validTestimonies = appState.claims.filter(c => c.status === 'PAID' && c.showTestimony && c.testimony);
+            const testiEl = document.getElementById('app-testimonials-list');
+            if (validTestimonies.length === 0) {
+                testiEl.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada testimoni terverifikasi yang ditampilkan.</div>`;
+            } else {
+                testiEl.innerHTML = validTestimonies.map(c => `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-black flex items-center justify-center text-xs shrink-0">
+                                    ${escapeHtml(c.name.charAt(0).toUpperCase())}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1 truncate">
+                                        <span class="truncate">${escapeHtml(c.name)}</span>
+                                        <i data-lucide="badge-check" class="w-3.5 h-3.5 text-blue-500 shrink-0"></i>
+                                    </div>
+                                    <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(c.id)} &bull; ${escapeHtml(c.method)}</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openReceiptModal('${escapeHtml(c.id)}')" class="text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0 cursor-pointer">
+                                Resi Sah
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-600 italic leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                            "${escapeHtml(c.testimony)}"
+                        </p>
+                    </div>
+                `).join('');
+            }
+
+            // Render Daftar Pengelolaan Admin
+            if (isAdmin) {
+                const filterVal = document.getElementById('admin-filter-status').value;
+                const adminList = appState.claims.filter(c => filterVal === 'ALL' || c.status === filterVal);
+                const adminContainer = document.getElementById('admin-claims-list');
+
+                if (adminList.length === 0) {
+                    adminContainer.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Tidak ada data pada filter status ini.</div>`;
+                } else {
+                    adminContainer.innerHTML = adminList.map(c => {
+                        const safeId = escapeHtml(c.id);
+                        const safeName = escapeHtml(c.name);
+                        const safeMethod = escapeHtml(c.method);
+                        const safeAccount = escapeHtml(c.account);
+                        const safeWa = escapeHtml(c.wa || '-');
+
+                        let statusChip = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Menunggu Transfer</span>`;
+                        let buttonsHtml = `
+                            <button type="button" onclick="rejectDisbursement('${safeId}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                                Tolak
+                            </button>
+                            <button type="button" onclick="approveDisbursement('${safeId}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer">
+                                Setujui & Cairkan
+                            </button>
+                        `;
+
+                        if (c.status === 'PAID') {
+                            statusChip = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Sudah Cair</span>`;
+                            buttonsHtml = `
+                                <button type="button" onclick="deleteClaimRecord('${safeId}')" class="text-slate-400 hover:text-rose-600 p-1.5 cursor-pointer" title="Hapus Data">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="openReceiptModal('${safeId}')" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">
+                                    Lihat Struk
+                                </button>
+                            `;
+                        } else if (c.status === 'REJECTED') {
+                            statusChip = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Ditolak</span>`;
+                            buttonsHtml = `
+                                <button type="button" onclick="deleteClaimRecord('${safeId}')" class="bg-rose-50 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">
+                                    Hapus Permanen
+                                </button>
+                            `;
+                        }
+
+                        return `
+                        <div class="bg-white p-4 rounded-2xl border ${c.status === 'PENDING' ? 'border-amber-300 shadow-sm' : 'border-slate-200'} space-y-2.5">
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">${safeId}</span>
+                                        ${statusChip}
+                                    </div>
+                                    <h4 class="text-sm font-black text-slate-900 mt-1">${safeName}</h4>
+                                    <p class="text-xs text-slate-600 font-semibold">${safeMethod} &bull; <span class="font-mono text-indigo-700 font-extrabold">${safeAccount}</span></p>
+                                    <p class="text-[11px] text-emerald-700 font-semibold">WA: <span class="font-mono">${safeWa}</span></p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm font-black text-slate-900">${formatRupiah(c.amount)}</div>
+                                    <div class="text-[10px] text-slate-400">${escapeHtml(c.date)}</div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
+                                <button type="button" onclick="toggleTestimony('${safeId}')" class="text-[11px] font-bold flex items-center gap-1 ${c.showTestimony ? 'text-indigo-600' : 'text-slate-400'} cursor-pointer">
+                                    <i data-lucide="${c.showTestimony ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+                                    ${c.showTestimony ? 'Testimoni Publik' : 'Disembunyikan'}
+                                </button>
+                                <div class="flex items-center gap-1.5">
+                                    ${buttonsHtml}
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 8. INISIALISASI SAAT HALAMAN DIMUAT
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            if (currentSession) {
+                enterApp(currentSession.role === 'admin' ? 'admin' : 'home');
+            } else {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
